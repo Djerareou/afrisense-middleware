@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String           @id @default(cuid())
+  name          String
+  email         String           @unique
+  password      String
+  phone         String?
+  isActive      Boolean          @default(true)
+  devices       Device[]
+  subscriptions Subscription[]
+  payments      PaymentHistory[]
+}
+
+model Device {
+  id        String      @id @default(cuid())
+  name      String
+  imei      String      @unique
+  status    String      @default("ACTIVE")
+  user      User        @relation(fields: [userId], references: [id])
+  userId    String
+  geoFences GeoFence[]
+  alerts    Alert[]
+}
+
+model GeoFence {
+  id        String   @id @default(cuid())
+  name      String
+  coordinates String
+  radius    Float
+  device    Device   @relation(fields: [deviceId], references: [id])
+  deviceId  String
+}
+
+model Subscription {
+  id          String  @id @default(cuid())
+  planName    String
+  amountPerDay Float
+  isActive    Boolean @default(true)
+  user        User    @relation(fields: [userId], references: [id])
+  userId      String
+}
+
+model PaymentHistory {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  amount    Float
+  status    String
+  method    String
+  createdAt DateTime @default(now())
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  device    Device   @relation(fields: [deviceId], references: [id])
+  deviceId  String
+  type      String   // ex: "GEOFENCE_EXIT", "GEOFENCE_ENTER", "THEFT"
+  message   String
+  createdAt DateTime @default(now())
+  isRead    Boolean  @default(false)
+}

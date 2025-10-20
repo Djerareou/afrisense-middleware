@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AfriSense - Register</title>
+</head>
+<body>
+  <h1>Créer un compte AfriSense</h1>
+  <form id="registerForm">
+    <input type="text" placeholder="Nom complet" id="name" required><br>
+    <input type="email" placeholder="Email" id="email" required><br>
+    <input type="password" placeholder="Mot de passe" id="password" required><br>
+    <input type="text" placeholder="Téléphone" id="phone" required><br>
+    <button type="submit">S'inscrire</button>
+  </form>
+  <p id="confirmation"></p>
+
+  <script>
+    const form = document.getElementById('registerForm');
+    const confirmation = document.getElementById('confirmation');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('http://localhost:4000/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('name').value,
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+          phone: document.getElementById('phone').value
+        })
+      });
+      const data = await res.json();
+      confirmation.textContent = data.message || JSON.stringify(data);
+    });
+  </script>
+</body>
+</html>
